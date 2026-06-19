@@ -10,17 +10,18 @@ CREATE TABLE users(
     password text NOT NULL
 );
 
+CREATE TABLE products(
+    id serial PRIMARY KEY,
+    title text NOT NULL,
+    description text NOT NULL,
+    price decimal NOT NULL
+);
+
 CREATE TABLE orders(
     id serial PRIMARY KEY,
     date date NOT NULL,
     note text,
     user_id integer NOT NULL REFERENCES users(id) ON DELETE CASCADE
-);
-CREATE TABLE products(
-    id serial PRIMARY KEY REFERENCES orders_products(order_id) ON DELETE CASCADE,
-    title text NOT NULL,
-    description text NOT NULL,
-    price decimal NOT NULL
 );
 
 CREATE TABLE orders_products(
