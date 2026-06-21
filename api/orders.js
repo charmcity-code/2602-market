@@ -45,7 +45,7 @@ router.get("/:id", async (req, res, next) => {
       return res.status(404).send("Order not found.");
     }
 
-    if (order.user.id !== req.user.id) {
+    if (order.user_id !== req.user.id) {
       return res.status(403).send("You do not own this order.");
     }
 

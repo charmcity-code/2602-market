@@ -38,3 +38,18 @@ export async function getProductById(id) {
 
   return product;
 }
+
+export async function getOrdersByUserAndProductId(productId, userId) {
+  const sql = `
+  SELECT orders.*
+  FROM orders
+  JOIN orders_products
+    ON orders_products.order_id = orders.id
+  WHERE orders_products.product_id = $1
+    AND orders.user_id = $2
+  `;
+
+  const { rows: orders } = await db.query(sql, [productId, userId]);
+
+  return orders;
+}
