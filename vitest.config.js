@@ -1,8 +1,22 @@
-import { loadEnvFile } from "node:process";
 import { defineConfig } from "vitest/config";
+import path from "path";
+import { fileURLToPath } from "url";
 
-export default defineConfig(() => ({
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+export default defineConfig({
   test: {
-    env: loadEnvFile(),
+    environment: "node",
+    isolate: false,
+    include: ["**/__tests__/**/*.test.js"],
   },
-}));
+  resolve: {
+    alias: {
+      "#app": path.resolve(__dirname, "app.js"),
+      "#api/": path.resolve(__dirname, "api"),
+      "#db/": path.resolve(__dirname, "db"),
+      "#utils/": path.resolve(__dirname, "utils"),
+      "#middleware/": path.resolve(__dirname, "middleware"),
+    },
+  },
+});
