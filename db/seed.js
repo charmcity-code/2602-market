@@ -1,4 +1,5 @@
 import db from "#db/client";
+import bcrypt from "bcrypt";
 import fs from "fs";
 import path from "path";
 
@@ -14,15 +15,17 @@ async function seed() {
   await db.query(schema);
 
   // --- USERS ---
+  const hashedPassword = await bcrypt.hash("password123", 10);
+
   const {
     rows: [user],
   } = await db.query(
     `
       INSERT INTO users (username, password)
-      VALUES ($1, crypt($2, gen_salt('bf')))
+      VALUES ($1, $2)
       RETURNING *;
     `,
-    ["seeduser", "password123"],
+    ["seeduser", hashedPassword],
   );
 
   // --- PRODUCTS (10 products) ---
