@@ -13,4 +13,10 @@ app.use("/users", usersRouter);
 app.use("/products", productsRouter);
 app.use("/orders", ordersRouter);
 
+// Global error handler
+app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(500).send("Internal server error");
+});
+
 export default app;
