@@ -1,7 +1,8 @@
 import express from "express";
-import db from "#db/client";
+import bcrypt from "bcrypt";
 import { createToken } from "#utils/jwt";
 import requireBody from "#middleware/requireBody";
+import { creatUser, getUserByUsername } from "#db/queries/users";
 
 const router = express.Router();
 
@@ -9,22 +10,12 @@ const router = express.Router();
 router.post(
   "/register",
   requireBody(["username", "password"]),
-  async (req, res) => {
+  async (req, res, next) => {
     const { username, password } = req.body;
 
     try {
-      // Create user
-      const {
-        rows: [user],
-      } = await db.query(
-        `
-        INSERT INTO users (username, password)
-        VALUES ($1, crypt($2, gen_salt('bf')))
-        RETURNING id, username;
-      `,
-        [username, password],
-      );
-
+      const hashedPassword = await bcrypt.hash(password, 10);
+      const user = await createUser(username, hashedPassword);
       const token = createToken({ id: user.id, username: user.username });
       res.status(201).send(token);
     } catch (err) {
@@ -32,7 +23,7 @@ router.post(
       if (err.code === "23505") {
         return res.status(400).send("Username already exists");
       }
-      throw err;
+      next(err);
     }
   },
 );
@@ -41,25 +32,22 @@ router.post(
 router.post(
   "/login",
   requireBody(["username", "password"]),
-  async (req, res) => {
+  async (req, res, next) => {
     const { username, password } = req.body;
 
-    const {
-      rows: [user],
-    } = await db.query(
-      `
-      SELECT id, username
-      FROM users
-      WHERE username = $1
-        AND password = crypt($2, password);
-    `,
-      [username, password],
-    );
+    try {
+      const user = await getUserByUsername(username);
 
-    if (!user) return res.status(401).send("Invalid credentials");
+      if (!user) return res.status(401).send("Invalid credentials");
 
-    const token = createToken({ id: user.id, username: user.username });
-    res.send(token);
+      const match = await bcrypt.compare(password, user.password);
+      if (!match) return res.status(401).send("Invalid credentials");
+
+      const token = createToken({ id: user.id, username: user.username });
+      res.send(token);
+    } catch (err) {
+      next(err);
+    }
   },
 );
 
