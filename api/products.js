@@ -1,8 +1,8 @@
 import express from "express";
 import requireUser from "#middleware/requireUser";
 import {
-  getAllProdcuts,
-  getProductsById,
+  getAllProducts,
+  getProductById,
   getOrdersByUserAndProduct,
 } from "#db/queries/products";
 
@@ -11,7 +11,7 @@ const router = express.Router();
 // GET /products
 router.get("/", async (req, res, next) => {
   try {
-    const products = await getAllProdcuts();
+    const products = await getAllProducts();
     res.send(products);
   } catch (err) {
     next(err);

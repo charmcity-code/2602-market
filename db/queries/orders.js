@@ -1,4 +1,4 @@
-import db from "db/client";
+import db from "#db/client";
 
 export async function createOrder(date, note, userId) {
   const {
@@ -19,10 +19,11 @@ export async function getOrdersByUser(userId) {
   return rows;
 }
 
-export async function getOrdersById(id) {
+export async function getOrderById(id) {
   const {
     rows: [order],
   } = await db.query(`SELECT * FROM orders WHERE id = $1;`, [id]);
+  return order;
 }
 
 export async function addProductToOrder(orderId, productId, quantity) {

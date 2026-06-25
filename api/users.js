@@ -2,7 +2,7 @@ import express from "express";
 import bcrypt from "bcrypt";
 import { createToken } from "#utils/jwt";
 import requireBody from "#middleware/requireBody";
-import { creatUser, getUserByUsername } from "#db/queries/users";
+import { createUser, getUserByUsername } from "#db/queries/users";
 
 const router = express.Router();
 

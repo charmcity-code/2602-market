@@ -9,6 +9,7 @@ export default defineConfig({
     environment: "node",
     isolate: false,
     include: ["**/__tests__/**/*.test.js"],
+    setupFiles: ["./tests/setup.js"],
   },
   resolve: {
     alias: {
