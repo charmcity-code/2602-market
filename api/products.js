@@ -1,54 +1,45 @@
 import express from "express";
-import db from "#db/client";
 import requireUser from "#middleware/requireUser";
+import {
+  getAllProdcuts,
+  getProductsById,
+  getOrdersByUserAndProduct,
+} from "#db/queries/products";
 
 const router = express.Router();
 
 // GET /products
-router.get("/", async (req, res) => {
-  const { rows: products } = await db.query("SELECT * FROM products");
-  res.send(products);
+router.get("/", async (req, res, next) => {
+  try {
+    const products = await getAllProdcuts();
+    res.send(products);
+  } catch (err) {
+    next(err);
+  }
 });
 
 // GET /products/:id
-router.get("/:id", async (req, res) => {
-  const { id } = req.params;
-
-  const {
-    rows: [product],
-  } = await db.query("SELECT * FROM products WHERE id = $1", [id]);
-
-  if (!product) return res.status(404).send("Product not found");
-
-  res.send(product);
+router.get("/:id", async (req, res, next) => {
+  try {
+    const product = await getProductById(req.params.id);
+    if (!product) return res.status(404).send("Product not found");
+    res.send(product);
+  } catch (err) {
+    next(err);
+  }
 });
 
 // GET /products/:id/orders
-router.get("/:id/orders", requireUser, async (req, res) => {
-  const { id } = req.params;
-  const userId = req.user.id;
+router.get("/:id/orders", requireUser, async (req, res, next) => {
+  try {
+    const product = await getProductById(req.params.id);
+    if (!product) return res.status(404).send("Product not found");
 
-  // 404 if product does not exist
-  const {
-    rows: [product],
-  } = await db.query("SELECT * FROM products WHERE id =$1", [id]);
-
-  if (!product) return res.status(404).send("Product not found");
-
-  // Get all orders by this user that include this product
-  const { rows: orders } = await db.query(
-    `
-        SELECT o.*
-        FROM orders o
-        JOIN orders_products op
-        ON o.id = op.order_id
-        WHERE op.product_id = $1
-        AND o.user_id = $2
-    `,
-    [id, userId],
-  );
-
-  res.send(orders);
+    const orders = await getOrdersByUserAndProduct(req.params.id, req.user.id);
+    res.send(orders);
+  } catch (err) {
+    next(err);
+  }
 });
 
 export default router;
