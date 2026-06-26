@@ -1,6 +1,7 @@
 import jwt from "jsonwebtoken";
+import { createToken } from "#utils/jwt";
 
-const SECRET = process.env.JWT_SECRET;
+const SECRET = process.env.JWT_SECRET || "test-secret";
 
 /** Creates a token with the given payload */
 export function createToken(payload) {

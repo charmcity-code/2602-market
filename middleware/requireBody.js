@@ -1,3 +1,5 @@
+import db from "#db/client";
+
 /** Checks if the request body contains the required fields */
 export default function requireBody(fields) {
   return (req, res, next) => {
